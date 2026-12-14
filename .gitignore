@@ -1,0 +1,11 @@
+node_modules
+dist
+.vercel
+.env*
+*.png
+*.jpg
+!public/**
+screenshots
+NOTES.md
+notes.md
+*.tsbuildinfo

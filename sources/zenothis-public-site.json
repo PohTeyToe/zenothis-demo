@@ -1,0 +1,35 @@
+{
+  "site": "https://staging.zenothis.ai/",
+  "read": "2026-12-14",
+  "method": "Read in a browser on the date shown. Page text was copied from the rendered page. Text inside the screenshot was typed out by hand from the image. No image or video from their site is stored in this repo; the page loads them from their server at view time. Also checked on the same date: the Watch intake, Watch governance and Watch execution links on the home page jump to chapters of the 65-second video at https://staging.zenothis.ai/marketing-v2/assets/zenothis-demo.mp4, and neither the home page nor that video shows the screen behind the two conflict chips.",
+  "excerpts": [
+    {
+      "id": "home-records",
+      "url": "https://staging.zenothis.ai/",
+      "read": "2026-12-14",
+      "where": "Home page, row of four figures. The number and its label are on separate lines.",
+      "text": "84 project records from 2 documents\n$0.16 model cost to process them\n6 lifecycle stages, one agent\n0 changes applied without approval\nFrom the product walkthrough: one statement of work and one set of kickoff minutes."
+    },
+    {
+      "id": "home-human-commits",
+      "url": "https://staging.zenothis.ai/",
+      "read": "2026-12-14",
+      "where": "Home page, Fig 0.3 Human commits",
+      "text": "Proposed\nOct 8 → Oct 10\nConfirm\nReject\nHuman commits\nAgents propose. Your PM confirms. Nothing changes the plan without approval."
+    },
+    {
+      "id": "home-intake",
+      "url": "https://staging.zenothis.ai/",
+      "read": "2026-12-14",
+      "where": "Home page, section 1.0 Intake and the video heading",
+      "text": "Every document becomes data.\nRisks, dependencies, budget lines, scope and stakeholders, extracted and linked in minutes.\nTwo documents in. A governed plan out."
+    },
+    {
+      "id": "intake-image",
+      "url": "https://staging.zenothis.ai/marketing-v2/assets/img/intake.jpg",
+      "read": "2026-12-14",
+      "where": "Home page, image in section 1.0 Intake. Their alt text, then the text in the image typed out by hand.",
+      "text": "Alt text: Zeno summarising what it extracted from a statement of work and kickoff minutes\n\nUpload documents\nUploaded 2 of 2 files\n00_Kickoff_Meeting_Minutes.docx\n01_Project_SOW.docx\n\nExtracted 3 risks, 1 assumption, 9 dependencies, 14 action items, 8 timeline entries, 15 budget lines, 12 scope items, 5 constraints, 5 milestones, 4 stakeholders, and 8 requirements.\n\nI reviewed 01_Project_SOW.docx and 00_Kickoff_Meeting_Minutes.docx—the project now has its core SoW and kickoff baseline, while it still lacks recorded issues, costs, budget change requests, RACI assignments, decisions, and change requests. The timeline has 7 entries missing start dates and 7 missing end dates; 7 action items lack due dates, 3 risks are unassigned, and approvals remain pending for 3 risks, 1 assumption, 1 dependency, 14 action items, and 4 budget entries. I can help fill the incomplete timeline and action dates first, or start structuring the missing project controls.\n\nResolve budget entries conflict\nResolve risks conflict\nSet start dates on 7 timeline entries\nUpload another document"
+    }
+  ]
+}
