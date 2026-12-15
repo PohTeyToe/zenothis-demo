@@ -137,7 +137,7 @@ function Tape({ model }: { model: Model }) {
           Total <small>{totalNote(model)}</small>
         </span>
         <b>
-          <Rolling value={plan.budget} format={fmtMoney} />
+          {model.budgetScope === 'unverified' ? 'Withheld' : fmtMoney(plan.budget)}
         </b>
       </p>
     </figure>

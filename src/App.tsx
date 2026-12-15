@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Side } from './engine/pair'
 import type { Rule } from './engine/plan'
 import { entryState, reconcile, sign, withdraw, type Entry } from './engine/ledger'
-import { read, tally } from './engine/read'
+import { read } from './engine/read'
 import { buildModel, rowsOf } from './model'
 import { pageNote, type Page } from './pages'
-import { CHIPS, SITE, QUOTES } from './sources'
+import { CHIPS, SITE } from './sources'
 import { SAMPLE_MINUTES, SAMPLE_SOW } from './sample'
 import { fileToText } from './docx'
 import { Desk } from './ui/Desk'
@@ -23,22 +23,11 @@ const SAMPLES: Record<Side, Page> = {
 const SAMPLE_TEXT: Record<Side, string> = { a: SAMPLE_SOW, b: SAMPLE_MINUTES }
 /** The chip on their intake screen this page opens, word for word from the saved capture. */
 const CHIP = CHIPS.find((chip) => /budget/i.test(chip.text)) ?? CHIPS[0]
-const pendingBudget = tally(QUOTES.pending.text).items.find(item => item.tokens.includes('budget'))!.value
 // The sign-off goes through the same reader as the pages, so the owner it finds gets the same highlight.
 const LAST_LINE = 'Owner: You'
 const LAST_OWNER = read(LAST_LINE).facts.find((f) => f.field.kind === 'owner')
 
-// The first view only needs the lines that set the sample budget and launch.
-function excerpt(text: string) {
-  const [heading, ...lines] = text.split('\n')
-  return [heading, ...lines.filter(line => /^(Build|Testing):/.test(line)), ...lines.filter(line => line.startsWith('Go-live:'))].join('\n\n')
-}
-const shortA = excerpt(SAMPLE_SOW)
-const shortB = excerpt(SAMPLE_MINUTES)
-
 export function App() {
-  const [reviewing, setReviewing] = useState(false)
-  const review = () => { setPlaying(false); setReviewing(true) }
   const reduced = useReducedMotion()
   const [pages, setPages] = useState(SAMPLES)
   const [rule, setRule] = useState<Rule>('a')
@@ -55,13 +44,14 @@ export function App() {
 
   const model = useMemo(() => buildModel(pages.a.text, pages.b.text, rule, entries), [pages, rule, entries])
 
-  // Compare once, then stay on the original. The first manual selection cancels both timers.
+  // Demonstrate one change. Never move the choice again without a click.
   useEffect(() => {
     if (!playing || reduced) return
-    const flip = () => setRule(r => r === 'a' ? 'b' : 'a')
-    const first = setTimeout(flip, 1650)
-    const last = setTimeout(() => { flip(); setPlaying(false) }, 4550)
-    return () => { clearTimeout(first); clearTimeout(last) }
+    const timer = setTimeout(() => {
+      setRule(current => current === 'a' ? 'b' : 'a')
+      setPlaying(false)
+    }, 2000)
+    return () => clearTimeout(timer)
   }, [playing, reduced])
 
   /** Every page edit goes through here, so an approval whose evidence moved is reopened at once. */
@@ -172,9 +162,6 @@ export function App() {
   const stake = gap.dollars ? fmtMoney(gap.dollars) : gap.days ? plural(gap.days, 'day') : ''
   const notes = { a: pageNote(pages.a, SAMPLE_SOW), b: pageNote(pages.b, SAMPLE_MINUTES) }
 
-  const compact = !reviewing && !edited && entries.length === 0
-  const overview = useMemo(() => buildModel(shortA, shortB, rule, []), [rule])
-
   return (
     <>
       <header className="top">
@@ -195,21 +182,16 @@ export function App() {
         <section className="hero">
           <div className="hero-head">
             <div>
-              <h1>Zenothis shows <em>{pendingBudget} budget entries</em> awaiting approval.</h1>
+              <h1>{edited ? 'Your documents' : 'Two sample files'}{stake ? <>, <em>{stake}</em> apart.</> : '.'}</h1>
               <a className="lede-src" href="#theirs">Zenothis intake · “{CHIP.text}” ↓</a>
             </div>
             <div className="lede">
-              {compact ? (
-                <p>My sample files disagree by <b>{stake}</b>. Try <b>Preview {rule === 'a' ? 'minutes' : 'SOW'}</b> to compare.</p>
-              ) : (
-                <p>{model.plan.open ? 'Pick a value to confirm it, or confirm all proposals.' : 'Edit either page to compare new values.'} {stake && <>The documents differ by <b>{stake}</b>.</>}</p>
-              )}
+              <p>{model.plan.open ? 'Switch previews to compare. Pick a value to confirm it.' : 'Edit a source line to check the decision again.'}</p>
             </div>
           </div>
 
           <Desk
-            model={compact ? overview : model}
-            overview={compact ? { review } : undefined}
+            model={model}
             rule={rule}
             playing={playing && !reduced}
             notes={notes}
@@ -228,17 +210,14 @@ export function App() {
 
           <div className="desk-foot">
             <p>
-              {compact ? <button type="button" className="linkish" onClick={() => {
-                review()
-                requestAnimationFrame(() => document.querySelector<HTMLElement>('.sheet-a [contenteditable=plaintext-only]')?.focus())
-              }}>Edit sample files</button> : <b>Edit either page</b>} or{' '}
+              <b>Edit either page</b> or{' '}
               <button type="button" className="linkish" onClick={() => fileRef.current?.click()}>
                 drop in a file
               </button>
               .
             </p>
             <span className="desk-buttons">
-              {!compact && editable?.a && editable.b && (
+              {editable?.a && editable.b && (
                 <button type="button" className="btn" onClick={onWatchEdit}>
                   <span className="icon-play" aria-hidden="true" />
                   Watch one edit

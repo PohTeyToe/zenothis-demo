@@ -58,7 +58,7 @@ export function Works({ model, open, onOpen }: { model: Model; open: number | nu
     read: plural(model.found, 'value') + ' found',
     pair: `${plural(model.rows.filter((r) => r.a && r.b).length, 'pair')}, ${plan.conflicts} disagree`,
     plan:
-      [plan.budgetLines.length ? fmtMoney(plan.budget) : '', plan.finish !== null ? fmtDate(plan.finish, model.years) : ''].filter(Boolean).join(', ') ||
+      [model.budgetScope === 'unverified' ? 'budget withheld' : plan.budgetLines.length ? fmtMoney(plan.budget) : '', plan.finish !== null ? fmtDate(plan.finish, model.years) : ''].filter(Boolean).join(', ') ||
       'nothing yet',
     sign: model.entries.length ? `${standing} of ${model.entries.length} approvals stand` : 'No decisions yet',
     check: `${model.held} of ${model.found} quotes hold`,

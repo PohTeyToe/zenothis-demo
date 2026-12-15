@@ -11,7 +11,7 @@ This is the second version. The first one is not kept here; the claims-check sec
 ## What you can do on the page
 
 - The sample compares the two previews once, then stops. Pause at any time or choose Preview minutes to see the budget and go-live date change. Confirm to record a decision.
-- The first view shows excerpts with build, testing and go-live lines. Open Review to see every difference and both complete pages. Desktop strings pull tight or go slack. On phones the preview sits above the papers and the highlights show the selection.
+- The desk shows the sample documents and all disputed values together. The preview switches once after two seconds. Desktop strings pull tight or go slack. On phones the preview sits above the papers and the highlights show the selection.
 - Tap a value to confirm it, or confirm all proposals. The losing line is struck out on its page.
 - Edit either page in place. Highlights, strings, budget and calendar recompute as you type.
 - Confirm a value, then edit it or replace the whole page. The approval reopens and the record keeps what was approved, when, and from which document.
@@ -63,7 +63,7 @@ No model runs on this page, and there is no server or key. `read.ts` is a set of
 
 Real:
 - Everything quoted from Zenothis comes from their public site, https://staging.zenothis.ai/, read 2026-12-14. Each quote is saved with its URL and date in `sources/zenothis-public-site.json`. A test checks that every quote the page uses is in that file.
-- The headline counts the pending budget entries and the link quotes the budget action from the saved capture, and the sample dollars are computed from the two pages on the desk. The 23 and the 84 in the intake section are not typed: a list rule in `read.ts` counts them from their saved sentences. A test checks both sums.
+- The link under the example quotes the budget action from the saved capture, and the sample dollars are computed from the two pages on the desk. The 23 and the 84 in the intake section are not typed: a list rule in `read.ts` counts them from their saved sentences. A test checks both sums.
 - Their intake screenshot is shown from their own server at view time, credited beside the image, and not copied into this repo. If it fails to load, the page quotes the text instead.
 - All code paths: reading, pairing, the plan, the record, the claim check, `.docx` parsing, and everything a visitor types or drops in.
 - Every number on screen is computed: the gap in dollars and days, the calendar, Ontario's holidays, and "five small parts" (the length of the pipeline list).
@@ -72,7 +72,7 @@ Sample:
 - The two starting documents are written by me. The project and the people in them are made up. Every line in them that gives a value is `Label: value` with a label from the field list, the one shape the reader takes. Each one is labelled as a sample beside it, and stays labelled until a file replaces it.
 
 Not theirs:
-- The dark preview panel is my own design. Confirmations count only resolved disagreements. If a line is unread or a value cannot be verified, the panel says Needs review even when every remaining proposal has been confirmed.
+- The dark preview panel is my own design. Confirmations count only resolved disagreements. If a line is unread or a value cannot be verified, the panel says Needs review even when every remaining proposal has been confirmed. Unverified budget totals are withheld.
 - The `plan_decision` table in the record is a sketch. Nothing is stored; the rows are built from the visitor's clicks and stay in the page.
 - I have no knowledge of how their product works inside beyond what the public site shows.
 

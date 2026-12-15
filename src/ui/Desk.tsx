@@ -89,7 +89,6 @@ function write(el: HTMLElement, text: string, caret: number) {
 }
 
 interface PaperProps {
-  compact: boolean
   side: Side
   text: string
   onText: (side: Side, text: string) => void
@@ -100,7 +99,7 @@ interface PaperProps {
 }
 
 /** One page. The text is real and editable; the browser owns it between edits. */
-function Paper({ compact, side, text, onText, textRef, label, note, winning }: PaperProps) {
+function Paper({ side, text, onText, textRef, label, note, winning }: PaperProps) {
   useLayoutEffect(() => {
     const el = textRef.current
     if (el && el.textContent !== text) el.textContent = text
@@ -139,12 +138,12 @@ function Paper({ compact, side, text, onText, textRef, label, note, winning }: P
         <div
           ref={textRef}
           className="paper-text"
-          contentEditable={compact ? false : 'plaintext-only'}
+          contentEditable="plaintext-only"
           suppressContentEditableWarning
           spellCheck={false}
-          role={compact ? 'group' : 'textbox'}
-          aria-multiline={compact ? undefined : true}
-          aria-label={compact ? `${label} excerpt` : `${label}, editable`}
+          role="textbox"
+          aria-multiline="true"
+          aria-label={`${label}, editable`}
           onInput={(e) => {
             const el = e.currentTarget
             const text = textIn(el)
@@ -161,7 +160,7 @@ function Paper({ compact, side, text, onText, textRef, label, note, winning }: P
           }}
         />
       </article>
-      {!compact && <figcaption className="fine">{note}</figcaption>}
+      <figcaption className="fine">{note}</figcaption>
     </figure>
   )
 }
@@ -253,7 +252,6 @@ function Threads({ threads, reduced, hot }: { threads: Thread[]; reduced: boolea
 }
 
 interface DeskProps {
-  overview?: { review: () => void }
   model: Model
   rule: Rule
   playing: boolean
@@ -278,7 +276,7 @@ const BUDGET_NOTE = {
 } as const
 
 export function Desk(props: DeskProps) {
-  const { overview, model, rule, playing, notes, onText, onRule, onDecide, onConfirmAll, onUndoAll, onPlaying, onFiles, onShowFields } = props
+  const { model, rule, playing, notes, onText, onRule, onDecide, onConfirmAll, onUndoAll, onPlaying, onFiles, onShowFields } = props
   const { plan, names, newer } = model
   const reduced = useReducedMotion()
   const deskRef = useRef<HTMLDivElement>(null)
@@ -402,7 +400,7 @@ export function Desk(props: DeskProps) {
 
   return (
     <div
-      className={`desk${overview ? ' compact' : ''}${dropping ? ' desk-dropping' : ''}${hot ? ' has-hot' : ''}`}
+      className={`desk${dropping ? ' desk-dropping' : ''}${hot ? ' has-hot' : ''}`}
       ref={deskRef}
       onAnimationEnd={measure}
       onDragOver={(e) => {
@@ -427,14 +425,14 @@ export function Desk(props: DeskProps) {
           </span>
         </div>
         {!reduced && (
-          <button type="button" title="Play both previews once" className="pause" onClick={() => onPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
+          <button type="button" title="Switch to the other preview after two seconds" className="pause" onClick={() => onPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
             <span className={playing ? 'icon-pause' : 'icon-play'} aria-hidden="true" />
             <b>{playing ? 'Pause' : 'Play'}</b>
           </button>
         )}
       </div>}
 
-      <Paper key={overview ? "short-a" : "a"} compact={!!overview} side="a" text={model.a} onText={onText} textRef={textA} label={names.a} note={notes.a} winning={rule === 'a' && plan.open > 0} />
+      <Paper side="a" text={model.a} onText={onText} textRef={textA} label={names.a} note={notes.a} winning={rule === 'a' && plan.open > 0} />
 
       <aside className="tablet" aria-label="Plan panel">
         <header className="tablet-head">
@@ -442,27 +440,23 @@ export function Desk(props: DeskProps) {
             <i aria-hidden="true" />
             {needsReview ? 'Needs review' : settledAll ? 'Confirmed' : 'Preview'}
           </span>
-          <small>{overview ? 'Sample excerpts' : settledAll ? 'Local record' : plan.open ? 'Confirm to record' : 'Local prototype'}</small>
+          <small>{settledAll ? 'Local record' : plan.open ? 'Confirm to record' : 'Local prototype'}</small>
         </header>
 
         <dl className="tablet-totals">
-          <div data-anchor={overview ? plan.budgetLines.find(l => l.row.status === 'conflict')?.row.key : undefined}>
+          <div>
             <dt>
               Budget {BUDGET_NOTE[model.budgetScope] && <em className={`flag flag-${model.budgetScope}`}>{BUDGET_NOTE[model.budgetScope]}</em>}
             </dt>
-            <dd>{hasBudget ? fmtMoney(plan.budget) : 'none found'}</dd>
+            <dd>{model.budgetScope === 'unverified' ? 'Withheld' : hasBudget ? fmtMoney(plan.budget) : 'none found'}</dd>
           </div>
-          <div data-anchor={overview ? plan.finishLine?.row.key : undefined}>
+          <div>
             <dt>{plan.finishLine ? plan.finishLine.row.label : 'Last date'}</dt>
             <dd>{plan.finish !== null ? fmtDate(plan.finish, model.years) : 'none found'}</dd>
           </div>
         </dl>
 
-        {overview ? (
-          <button type="button" className="tablet-btn open-review" onClick={overview.review}>
-            Review sample decisions →
-          </button>
-        ) : conflicts.length > 0 ? (
+        {conflicts.length > 0 ? (
           <>
             <ul className="tablet-rows">
               {conflicts.map((line) => (
@@ -500,7 +494,7 @@ export function Desk(props: DeskProps) {
           </p>
         )}
 
-        {!overview && <p className="tablet-quiet">
+        <p className="tablet-quiet">
           {agreeing > 0 && <span>
             <i className="dot dot-agree" />
             {agreeing === 1 ? matches[0].row.label + ' matches' : plural(agreeing, 'match', 'matches')}
@@ -530,7 +524,7 @@ export function Desk(props: DeskProps) {
               {names[newer.side]} newer by {plural(newer.days, 'day')}
             </span>
           )}
-        </p>}
+        </p>
         {listed && unread > 0 && (
           <div className="tablet-unread">
             {model.notRead.map((u, i) => (
@@ -545,7 +539,7 @@ export function Desk(props: DeskProps) {
         )}
       </aside>
 
-      <Paper key={overview ? "short-b" : "b"} compact={!!overview} side="b" text={model.b} onText={onText} textRef={textB} label={names.b} note={notes.b} winning={rule === 'b' && plan.open > 0} />
+      <Paper side="b" text={model.b} onText={onText} textRef={textB} label={names.b} note={notes.b} winning={rule === 'b' && plan.open > 0} />
 
       <svg className="marks" aria-hidden="true">
         {geom.marks.map((m, i) => {

@@ -21,7 +21,7 @@ export interface Line {
  * computed: the sum of the amounts read.
  * matches-total: the same, and the page's own stated total agrees.
  * stated: no line items, only a stated total.
- * unverified: the sum is shown, but an amount is unverified and left out, the stated total differs, or the sum is too
+ * unverified: the sum is withheld, but an amount is unverified and left out, the stated total differs, or the sum is too
  *   large to hold to the cent.
  */
 export type BudgetStatus = 'computed' | 'matches-total' | 'stated' | 'unverified'
@@ -105,7 +105,7 @@ export function swing(rows: Row[]) {
   const a = buildPlan(rows, 'a', {})
   const b = buildPlan(rows, 'b', {})
   return {
-    dollars: Math.abs(Math.round((a.budget - b.budget) * 100)) / 100,
+    dollars: a.budgetStatus === 'unverified' || b.budgetStatus === 'unverified' ? 0 : Math.abs(Math.round((a.budget - b.budget) * 100)) / 100,
     days: a.finish !== null && b.finish !== null ? Math.abs(a.finish - b.finish) : 0,
     a,
     b,
