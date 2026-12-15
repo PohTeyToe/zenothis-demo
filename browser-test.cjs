@@ -23,6 +23,7 @@ async function exercise(browser, width) {
   try {
     await page.goto(process.argv[2] || 'http://localhost:5183/')
     await totals('$118,000', 'May 17')
+    assert.equal(await panel.evaluate(el => getComputedStyle(el).opacity), '1')
     await totals('$131,500', 'May 31')
     await totals('$118,000', 'May 17')
     await page.getByRole('button', { name: 'Play', exact: true }).waitFor()

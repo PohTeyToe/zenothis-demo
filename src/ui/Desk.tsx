@@ -3,7 +3,7 @@ import type { Side } from '../engine/pair'
 import type { Rule } from '../engine/plan'
 import { nothingToConfirm, type Model } from '../model'
 import { insertInto, pasteInto, relined } from '../pages'
-import { Choice, Rolling, fmtDate, fmtMoney, plural, useReducedMotion } from './bits'
+import { Choice, fmtDate, fmtMoney, plural, useReducedMotion } from './bits'
 
 type Tone = 'agree' | 'single' | 'proposed' | 'confirmed' | 'passed' | 'unverified' | 'unread' | 'meta'
 
@@ -450,11 +450,11 @@ export function Desk(props: DeskProps) {
             <dt>
               Budget {BUDGET_NOTE[model.budgetScope] && <em className={`flag flag-${model.budgetScope}`}>{BUDGET_NOTE[model.budgetScope]}</em>}
             </dt>
-            <dd>{hasBudget ? <Rolling value={plan.budget} format={fmtMoney} /> : 'none found'}</dd>
+            <dd>{hasBudget ? fmtMoney(plan.budget) : 'none found'}</dd>
           </div>
           <div data-anchor={overview ? plan.finishLine?.row.key : undefined}>
             <dt>{plan.finishLine ? plan.finishLine.row.label : 'Last date'}</dt>
-            <dd>{plan.finish !== null ? <Rolling value={plan.finish} format={(n) => fmtDate(n, model.years)} /> : 'none found'}</dd>
+            <dd>{plan.finish !== null ? fmtDate(plan.finish, model.years) : 'none found'}</dd>
           </div>
         </dl>
 
