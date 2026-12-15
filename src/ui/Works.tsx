@@ -60,7 +60,7 @@ export function Works({ model, open, onOpen }: { model: Model; open: number | nu
     plan:
       [plan.budgetLines.length ? fmtMoney(plan.budget) : '', plan.finish !== null ? fmtDate(plan.finish, model.years) : ''].filter(Boolean).join(', ') ||
       'nothing yet',
-    sign: `${standing} of ${model.entries.length} approvals stand`,
+    sign: model.entries.length ? `${standing} of ${model.entries.length} approvals stand` : 'No decisions yet',
     check: `${model.held} of ${model.found} quotes hold`,
   }
 

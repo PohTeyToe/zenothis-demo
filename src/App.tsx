@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Side } from './engine/pair'
 import type { Rule } from './engine/plan'
 import { entryState, reconcile, sign, withdraw, type Entry } from './engine/ledger'
-import { read } from './engine/read'
+import { read, tally } from './engine/read'
 import { buildModel, rowsOf } from './model'
 import { pageNote, type Page } from './pages'
-import { CHIPS, SITE, THEIR_DOCUMENTS } from './sources'
+import { CHIPS, SITE, QUOTES } from './sources'
 import { SAMPLE_MINUTES, SAMPLE_SOW } from './sample'
 import { fileToText } from './docx'
 import { Desk } from './ui/Desk'
@@ -23,6 +23,7 @@ const SAMPLES: Record<Side, Page> = {
 const SAMPLE_TEXT: Record<Side, string> = { a: SAMPLE_SOW, b: SAMPLE_MINUTES }
 /** The chip on their intake screen this page opens, word for word from the saved capture. */
 const CHIP = CHIPS.find((chip) => /budget/i.test(chip.text)) ?? CHIPS[0]
+const pendingBudget = tally(QUOTES.pending.text).items.find(item => item.tokens.includes('budget'))!.value
 // The sign-off goes through the same reader as the pages, so the owner it finds gets the same highlight.
 const LAST_LINE = 'Owner: You'
 const LAST_OWNER = read(LAST_LINE).facts.find((f) => f.field.kind === 'owner')
@@ -43,7 +44,7 @@ export function App() {
   const [rule, setRule] = useState<Rule>('a')
   /** Every confirmation, in order. Entries are never edited, only added to or marked. */
   const [entries, setEntries] = useState<Entry[]>([])
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(!reduced)
   const [notice, setNotice] = useState('')
   /** Which part of the pipeline is open, if any. The plan panel can open the reader's field list. */
   const [part, setPart] = useState<number | null>(null)
@@ -54,12 +55,12 @@ export function App() {
 
   const model = useMemo(() => buildModel(pages.a.text, pages.b.text, rule, entries), [pages, rule, entries])
 
-  // The preview stays on the visitor's selection. Replay is opt-in and stops after one round.
+  // Compare once, then stay on the original. The first manual selection cancels both timers.
   useEffect(() => {
     if (!playing || reduced) return
     const flip = () => setRule(r => r === 'a' ? 'b' : 'a')
-    const first = setTimeout(flip, 350)
-    const last = setTimeout(() => { flip(); setPlaying(false) }, 2600)
+    const first = setTimeout(flip, 1650)
+    const last = setTimeout(() => { flip(); setPlaying(false) }, 4550)
     return () => { clearTimeout(first); clearTimeout(last) }
   }, [playing, reduced])
 
@@ -194,12 +195,12 @@ export function App() {
         <section className="hero">
           <div className="hero-head">
             <div>
-              <h1>Zenothis flags a budget conflict after <em>{THEIR_DOCUMENTS} uploads.</em></h1>
+              <h1>Zenothis shows <em>{pendingBudget} budget entries</em> awaiting approval.</h1>
               <a className="lede-src" href="#theirs">Zenothis intake · “{CHIP.text}” ↓</a>
             </div>
             <div className="lede">
               {compact ? (
-                <p>Try <b>Preview {rule === 'a' ? 'minutes' : 'SOW'}</b>. Watch the sample budget {rule === 'a' ? 'rise' : 'drop'} by <b>{stake}</b>.</p>
+                <p>My sample files disagree by <b>{stake}</b>. Try <b>Preview {rule === 'a' ? 'minutes' : 'SOW'}</b> to compare.</p>
               ) : (
                 <p>{model.plan.open ? 'Pick a value to confirm it, or confirm all proposals.' : 'Edit either page to compare new values.'} {stake && <>The documents differ by <b>{stake}</b>.</>}</p>
               )}
@@ -208,7 +209,7 @@ export function App() {
 
           <Desk
             model={compact ? overview : model}
-            overview={compact ? { review, count: model.plan.open } : undefined}
+            overview={compact ? { review } : undefined}
             rule={rule}
             playing={playing && !reduced}
             notes={notes}

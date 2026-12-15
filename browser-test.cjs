@@ -23,7 +23,10 @@ async function exercise(browser, width) {
   try {
     await page.goto(process.argv[2] || 'http://localhost:5183/')
     await totals('$118,000', 'May 17')
-    const review = panel.getByRole('button', { name: /Review 4 differences/ })
+    await totals('$131,500', 'May 31')
+    await totals('$118,000', 'May 17')
+    await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
+    const review = panel.getByRole('button', { name: /Review sample decisions/ })
     assert.ok(await review.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight))
     await page.getByRole('radio', { name: 'Preview minutes' }).click()
     await totals('$131,500', 'May 31')

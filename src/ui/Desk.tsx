@@ -253,7 +253,7 @@ function Threads({ threads, reduced, hot }: { threads: Thread[]; reduced: boolea
 }
 
 interface DeskProps {
-  overview?: { review: () => void; count: number }
+  overview?: { review: () => void }
   model: Model
   rule: Rule
   playing: boolean
@@ -460,7 +460,7 @@ export function Desk(props: DeskProps) {
 
         {overview ? (
           <button type="button" className="tablet-btn open-review" onClick={overview.review}>
-            Review {plural(overview.count, 'difference')} →
+            Review sample decisions →
           </button>
         ) : conflicts.length > 0 ? (
           <>
