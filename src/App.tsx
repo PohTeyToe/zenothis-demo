@@ -5,7 +5,7 @@ import { entryState, reconcile, sign, withdraw, type Entry } from './engine/ledg
 import { read } from './engine/read'
 import { buildModel, rowsOf } from './model'
 import { pageNote, type Page } from './pages'
-import { CHIPS, SITE, readOn } from './sources'
+import { CHIPS, SITE, THEIR_DOCUMENTS } from './sources'
 import { SAMPLE_MINUTES, SAMPLE_SOW } from './sample'
 import { fileToText } from './docx'
 import { Desk } from './ui/Desk'
@@ -27,13 +27,23 @@ const CHIP = CHIPS.find((chip) => /budget/i.test(chip.text)) ?? CHIPS[0]
 const LAST_LINE = 'Owner: You'
 const LAST_OWNER = read(LAST_LINE).facts.find((f) => f.field.kind === 'owner')
 
+// The first view only needs the lines that set the sample budget and launch.
+function excerpt(text: string) {
+  const [heading, ...lines] = text.split('\n')
+  return [heading, ...lines.filter(line => /^(Build|Testing):/.test(line)), ...lines.filter(line => line.startsWith('Go-live:'))].join('\n\n')
+}
+const shortA = excerpt(SAMPLE_SOW)
+const shortB = excerpt(SAMPLE_MINUTES)
+
 export function App() {
+  const [reviewing, setReviewing] = useState(false)
+  const review = () => { setPlaying(false); setReviewing(true) }
   const reduced = useReducedMotion()
   const [pages, setPages] = useState(SAMPLES)
   const [rule, setRule] = useState<Rule>('a')
   /** Every confirmation, in order. Entries are never edited, only added to or marked. */
   const [entries, setEntries] = useState<Entry[]>([])
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(false)
   const [notice, setNotice] = useState('')
   /** Which part of the pipeline is open, if any. The plan panel can open the reader's field list. */
   const [part, setPart] = useState<number | null>(null)
@@ -44,11 +54,13 @@ export function App() {
 
   const model = useMemo(() => buildModel(pages.a.text, pages.b.text, rule, entries), [pages, rule, entries])
 
-  // Until someone touches it, the rule flips back and forth so the two readings of the plan are visible.
+  // The preview stays on the visitor's selection. Replay is opt-in and stops after one round.
   useEffect(() => {
     if (!playing || reduced) return
-    const id = setInterval(() => setRule((r) => (r === 'a' ? 'b' : 'a')), 3200)
-    return () => clearInterval(id)
+    const flip = () => setRule(r => r === 'a' ? 'b' : 'a')
+    const first = setTimeout(flip, 350)
+    const last = setTimeout(() => { flip(); setPlaying(false) }, 2600)
+    return () => { clearTimeout(first); clearTimeout(last) }
   }, [playing, reduced])
 
   /** Every page edit goes through here, so an approval whose evidence moved is reopened at once. */
@@ -154,10 +166,13 @@ export function App() {
     [stopTyping, changePages],
   )
 
-  const { swing: gap, names } = model
+  const { swing: gap } = model
   /** What rides on the decision: the dollars between the two pages, or the days when the money agrees. */
   const stake = gap.dollars ? fmtMoney(gap.dollars) : gap.days ? plural(gap.days, 'day') : ''
   const notes = { a: pageNote(pages.a, SAMPLE_SOW), b: pageNote(pages.b, SAMPLE_MINUTES) }
+
+  const compact = !reviewing && !edited && entries.length === 0
+  const overview = useMemo(() => buildModel(shortA, shortB, rule, []), [rule])
 
   return (
     <>
@@ -178,29 +193,22 @@ export function App() {
       <main id="top">
         <section className="hero">
           <div className="hero-head">
-            <h1>
-              Your budget conflict chip, opened: {names.a} or {names.b},{' '}
-              {stake ? (
-                <>
-                  <em>{stake}</em> apart.
-                </>
-              ) : (
-                'no gap yet.'
-              )}
-            </h1>
+            <div>
+              <h1>Zenothis flags a budget conflict after <em>{THEIR_DOCUMENTS} uploads.</em></h1>
+              <a className="lede-src" href="#theirs">Zenothis intake · “{CHIP.text}” ↓</a>
+            </div>
             <div className="lede">
-              <p>A PM picks. Until then, nothing moves.</p>
-              <p className="lede-src">
-                <q className="their-chip">{CHIP.text}</q>
-                <span>
-                  <a href="#theirs">Your intake screen</a>, read {readOn(CHIP.read)}.
-                </span>
-              </p>
+              {compact ? (
+                <p>Try <b>Preview {rule === 'a' ? 'minutes' : 'SOW'}</b>. Watch the sample budget {rule === 'a' ? 'rise' : 'drop'} by <b>{stake}</b>.</p>
+              ) : (
+                <p>{model.plan.open ? 'Pick a value to confirm it, or confirm all proposals.' : 'Edit either page to compare new values.'} {stake && <>The documents differ by <b>{stake}</b>.</>}</p>
+              )}
             </div>
           </div>
 
           <Desk
-            model={model}
+            model={compact ? overview : model}
+            overview={compact ? { review, count: model.plan.open } : undefined}
             rule={rule}
             playing={playing && !reduced}
             notes={notes}
@@ -219,14 +227,17 @@ export function App() {
 
           <div className="desk-foot">
             <p>
-              <b>Edit either page</b> or{' '}
+              {compact ? <button type="button" className="linkish" onClick={() => {
+                review()
+                requestAnimationFrame(() => document.querySelector<HTMLElement>('.sheet-a [contenteditable=plaintext-only]')?.focus())
+              }}>Edit sample files</button> : <b>Edit either page</b>} or{' '}
               <button type="button" className="linkish" onClick={() => fileRef.current?.click()}>
                 drop in a file
               </button>
               .
             </p>
             <span className="desk-buttons">
-              {editable?.a && editable.b && (
+              {!compact && editable?.a && editable.b && (
                 <button type="button" className="btn" onClick={onWatchEdit}>
                   <span className="icon-play" aria-hidden="true" />
                   Watch one edit

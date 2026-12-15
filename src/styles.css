@@ -173,36 +173,17 @@ h1 em {
   background: linear-gradient(178deg, transparent 14%, var(--hl-proposed) 14% 90%, transparent 90%);
   border-radius: 0.08em;
 }
-/* On a phone the source sits under the headline it backs up, and the one-line lede follows the desk. */
 .lede {
-  display: contents;
-  font-size: clamp(1rem, 1.35vw, 1.16rem);
-  line-height: 1.42;
-  text-wrap: pretty;
-}
-.lede > p:first-child {
-  order: 2;
-  margin-top: 18px;
-  max-width: 46ch;
+  font-size: clamp(1rem, 1.5vw, 1.28rem);
+  line-height: 1.38;
+  max-width: 38ch;
+  margin: 0 auto 16px;
 }
 .lede-src {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  margin-bottom: 12px;
-  font-size: 0.86rem;
+  display: inline-block;
+  font-size: .86rem;
+  margin: 8px 0 12px;
   color: var(--ink-soft);
-}
-/* their chip, quoted word for word: the line the headline stands on */
-.their-chip {
-  quotes: none;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--zeno-bg);
-  color: var(--zeno-text);
-  font-weight: 600;
-  white-space: nowrap;
 }
 .crop {
   position: relative;
@@ -238,19 +219,19 @@ h1 em {
   h1 {
     margin-bottom: 0;
   }
-  .lede {
-    display: block;
-    max-width: 46ch;
-    padding-bottom: 4px;
-  }
-  .lede > p:first-child {
-    margin-top: 0;
-  }
-  .lede-src {
-    margin: 10px 0 0;
-  }
+  .lede { margin: 0 auto; align-self: center; }
+  .lede-src { margin-bottom: 0; }
 }
 
+/* A phone shows the decision first. The connecting lines only help side by side. */
+@media (max-width: 1079px) {
+  .desk .tablet { order: 0; margin: 0 0 12px; }
+  .desk .threads { display: none; }
+  .hero-head { display: block; width: min(100%,640px); margin: 12px auto 0; }
+  .hero-head h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 3rem); }
+  .hero-head .lede { margin: 0 0 14px; }
+  .desk .rule-option { padding: 0 9px; white-space: normal; overflow-wrap:anywhere; }
+}
 /* ---------- desk ---------- */
 
 .desk {
@@ -2014,4 +1995,24 @@ h2 {
 }
 .ledger-pending .ledger-when em {
   color: oklch(0.42 0.15 27);
+}
+
+/* The opening excerpts contain only budget items and launch dates. */
+.compact .paper-text { cursor: default; }
+.compact .tablet-totals { grid-template-columns: 1fr; }
+.compact .tablet-totals dd { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+.compact .open-review { margin-top: 16px; width: 100%; min-height: 46px; }
+@media (min-width: 1080px) {
+  .hero:has(.compact) { justify-content: center; gap: clamp(14px,3vh,40px); }
+  .compact .desk-bar { margin-bottom: 22px; }
+  .compact .paper-a .paper-text { font-size: 1.08rem; padding: 40px 20px; }
+  .compact .paper-b .paper-text { font-size: 1.32rem; }
+  .compact .tablet { align-self: center; }
+  .compact .sheet-a .clip { right: 12px; }
+}
+@media (max-width: 1079px) {
+  .compact .tablet-totals { grid-template-columns: 1.15fr 1fr; }
+  .compact .tablet-totals dd { font-size: clamp(1.4rem,6.5vw,2.2rem); }
+  .compact .sheet { margin: 0; }
+  .compact .clip { right: 8px; width: 14px; top: -10px; }
 }
